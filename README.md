@@ -1,19 +1,12 @@
-<p align="center"> 
+![Azure Sentinel](https://imgur.com/KZABVk7.png)
 
-<img src="https://imgur.com/KZABVk7.png" height="40%" width="100%" alt="Azure Sentinel"/> 
+In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust Security Information and Event Management (SIEM) solution. Azure Sentinel is connected to a live virtual machine, which serves as a dynamic honeypot. Also, this tutorial will show you how to ingest logs (using a custom query) from the virtual machine into a log analytic workspace. Next, we employ a custom PowerShell script to extract the geolocation data of these attackers and visually plot their activities on the Azure Sentinel Map, providing a compelling and educational experience.
 
-</p> 
+## Technologies and Environment Used
 
-<h1></h1> 
+- Microsoft Sentinel
 
-In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust Security Information and Event Management (SIEM) solution. Azure Sentinel is connected to a live virtual machine, which serves as a dynamic honeypot. Also, this tutorial will show you how to ingest logs (using a custom query) from the virtual machine into a log analytic workspace. Next, we employ a custom PowerShell script to extract the geolocation data of these attackers and visually plot their activities on the Azure Sentinel Map, providing a compelling and educational experience. <br /> 
-
-<h2>Technologies and Environment Used</h2> 
-
-  
-- Microsoft Sentinel 
-
-- Microsoft Azure 
+- Microsoft Azure
 
 - Log Analytics Workspace
 
@@ -22,17 +15,10 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 - IP Geolocation
 
 - Powershell ISE
-  
 
-<h2>Step 1: Create a Virtual Machine in Azure</h2> 
+## Step 1: Create a Virtual Machine in Azure
 
-<p> 
-
-<img src="https://imgur.com/KeGdKPH.png" height="100%" width="100%" alt=""/> 
-
-</p> 
-
-<p> 
+![SIEM tutorial image](https://imgur.com/KeGdKPH.png)
 
 1. Begin by accessing Azure's Virtual Machine creation process. You can do this by following these steps:
    - Start by typing "Virtual Machine" in the search bar.
@@ -57,20 +43,11 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 
 5. Once you've verified your settings, initiate the deployment process by clicking on "Create."
 
-</p> 
+## Step 2: Create Log Analytics Workspace
 
-<br /> 
-
-<h2>Step 2: Create Log Analytics Workspace </h2>
-
-<p float="center">
-  <img src="https://imgur.com/9x6hRuD.png" height= "70%" width="70%" />
-  <img src="https://imgur.com/F5cb6Dz.png" height= "80%" width="80%" />
-  <img src="https://imgur.com/mmGQW5e.png" height= "80%" width="80%"/>
-
-</p> 
-
-<p> 
+  ![SIEM tutorial image](https://imgur.com/9x6hRuD.png)
+  ![SIEM tutorial image](https://imgur.com/F5cb6Dz.png)
+  ![SIEM tutorial image](https://imgur.com/mmGQW5e.png)
 
 1. **Access Log Analytics Creation**:
    - Begin by opening the Azure portal.
@@ -98,20 +75,12 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
    - Proceed to configure data collection settings.
    - Select the option to collect "All Events" to ensure comprehensive data gathering.
 
-</p> 
+## Step 3: Log Analytics Continued
 
-<br /> 
-
-<h2>Step 3: Log Analytics Continued </h2>
-<p float="center">
-  <img src="https://imgur.com/3sfn4Vo.png" height= "40%" width="40%" />
-  <img src="https://imgur.com/ftVaFq9.png" height= "40%" width="40%" />
-  <img src="https://imgur.com/l9WMLI1.png" height= "40%" width="40%"/>
-  <img src="https://imgur.com/h9uG5Ef.png" height= "40%" width="40%"/>
-
-</p> 
-
-<p> 
+  ![SIEM tutorial image](https://imgur.com/3sfn4Vo.png)
+  ![SIEM tutorial image](https://imgur.com/ftVaFq9.png)
+  ![SIEM tutorial image](https://imgur.com/l9WMLI1.png)
+  ![SIEM tutorial image](https://imgur.com/h9uG5Ef.png)
 
 1. **Connect the Virtual Machine to Log Analytics Workspace**:
    - Begin by accessing the Log Analytics workspace.
@@ -138,19 +107,11 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
    - Disable the domain, private, and public firewalls within the virtual machine.
    - After disabling the firewall, test connectivity using "ping" to ensure successful replies.
 
-</p> 
+## Step 4: Download PowerShell Script
 
-<br /> 
+![SIEM tutorial image](https://imgur.com/aB5fC5q.png)
 
-<h2>Step 4: Download Powershell Script </h2>
-<p> 
-
-<img src="https://imgur.com/aB5fC5q.png" height="100%" width="100%" alt=""/> 
-
-</p> 
-
-<p> 
-<b>**Execute in PowerShell ISE on the Virtual Machine**:</b>
+**Execute in PowerShell ISE on the Virtual Machine:**
 
 - Begin by launching PowerShell ISE on the Virtual Machine.
 - To proceed, ensure you have your unique API key for accessing longitude and latitude information.
@@ -159,20 +120,12 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 - Create an account with an IP Geolocation service.
 - Paste your API key obtained from the IP Geolocation service to enable location-based functionality.
 
-</p> 
+## Step 5: Create Custom Log
 
-<br /> 
-
-<h2>Step 5: Create Custom Log </h2>
-<p float="center">
-<img src="https://imgur.com/tQhIDAu.png" height= "60%" width="60%" />
-<img src="https://imgur.com/Afy3eg3.png" height="40%" width="40%" alt=""/> 
-<img src="https://imgur.com/qkQD528.png" height= "40%" width="40%" />
-<img src="https://imgur.com/8SrrxHZ.png" height= "40%" width="40%" />
-
-</p> 
-
-<p> 
+![SIEM tutorial image](https://imgur.com/tQhIDAu.png)
+![SIEM tutorial image](https://imgur.com/Afy3eg3.png)
+![SIEM tutorial image](https://imgur.com/qkQD528.png)
+![SIEM tutorial image](https://imgur.com/8SrrxHZ.png)
 
 **Creating a Custom Log for Geo Data**:
 
@@ -200,19 +153,11 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 
 9. Click "Create" to initiate the process. Note that it may take some time for the log workspace and the virtual machine to synchronize and complete this operation.
 
-</p> 
+## Step 6: Extract Raw Data from Log Files
 
-<br /> 
+![SIEM tutorial image](https://imgur.com/Ep6PyQN.png)
 
-<h2>Step 6: Extract Raw Data from Log files </h2>
-<p> 
-
-<img src="https://imgur.com/Ep6PyQN.png" height="90%" width="90%" alt=""/> 
-
-</p> 
-
-<p>
-<b>**Creating Custom Fields with Kusto Query Language (KQL)**:</p></b>
+**Creating Custom Fields with Kusto Query Language (KQL):**
 
 1. Begin by accessing your Log Analytics workspace.
 
@@ -229,19 +174,13 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 
 3. Paste the KQL query enclosed above into the Log Analytics workspace.
 
-</p> 
+## Step 7: Set Up a Map in Microsoft Sentinel
 
-<br /> 
+![SIEM tutorial image](https://imgur.com/t3XuQpF.png)
+![SIEM tutorial image](https://imgur.com/3Z6Li3d.png)
+![SIEM tutorial image](https://imgur.com/LzN0pqM.png)
 
-<h2>Step 7: Setup map in Azure Sentinel </h2>
-<p float="center">
-<img src="https://imgur.com/t3XuQpF.png" height= "40%" width="40%" />
-<img src="https://imgur.com/3Z6Li3d.png" height="90%" width="90%" alt=""/> 
-<img src="https://imgur.com/LzN0pqM.png" height= "70%" width="70%" />
-</p> 
-
-<p>
-<b>**Creating a Map Workbook in Microsoft Sentinel**:</b>
+**Creating a Map Workbook in Microsoft Sentinel:**
 
 1. Start by entering "Microsoft Sentinel" to create a new workbook for the map.
 
@@ -261,9 +200,4 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 
 9. Save the map and give it a name.
 
-** After completing the lab, please go to "Resources" to delete the resources used in the lab.**
-
-</p> 
-
-<br /> 
- 
+**Lab cleanup:** After completing the lab, go to "Resources" and delete the resources used in the lab.
