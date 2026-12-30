@@ -105,20 +105,11 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
    - If remote administration is required, add only the narrow inbound rule needed from the trusted administrator source or use Azure Bastion.
    - Validate the required path with Test-NetConnection and inspect the NSG effective rules. A successful ping is not a substitute for checking the application port.
 
-## Step 4: Download PowerShell Script
+## Step 4: Historical IP geolocation enrichment
 
-![SIEM tutorial image](https://imgur.com/aB5fC5q.png)
+The original exercise used a PowerShell script and a third-party IP geolocation API. That script is not included in this repository, so the enrichment pipeline cannot be reproduced from the committed files. If you rebuild this feature, keep API credentials in a secret store or protected environment variable, validate the provider's terms, and avoid storing unnecessary personal data.
 
-**Execute in PowerShell ISE on the Virtual Machine:**
-
-- Begin by launching PowerShell ISE on the Virtual Machine.
-- The historical geolocation enrichment used a third-party API key. Never hard-code an API key in a script or commit it to Git. Use a secret store or a protected environment variable and review the provider’s data-handling terms.
-
-**Configure IP Geolocation**:
-- Create an account with an IP Geolocation service.
-- Paste your API key obtained from the IP Geolocation service to enable location-based functionality.
-
-## Step 5: Create Custom Log
+## Step 5: Historical custom-log screenshots (MMA-based)
 
 ![SIEM tutorial image](https://imgur.com/tQhIDAu.png)
 ![SIEM tutorial image](https://imgur.com/Afy3eg3.png)
@@ -133,53 +124,14 @@ The original geolocation PowerShell script and its custom-table schema are not i
 
 ## Step 6: Review Windows Security Events with KQL
 
- Extract Raw Data from Log Files
+Use the committed query in queries/failed-logons.kql to review Event ID 4625 records in the SecurityEvent table. The query provides a basic failed-logon investigation view; it does not reproduce the historical geolocation enrichment or custom-table schema.
 
-![SIEM tutorial image](https://imgur.com/Ep6PyQN.png)
-
-**Creating Custom Fields with Kusto Query Language (KQL):**
-
-1. Begin by accessing your Log Analytics workspace.
-
-2. To extract specific fields, use Kusto Query Language (KQL). The following fields should be extracted:
-   - Longitude
-   - Latitude
-   - Country
-   - Destination Host (Targeted Virtual Machine)
-   - Username
-   - Source Host (IP address attempting to log in)
-   - State
-   - Label (Country - IP address)
-   - Timestamp Fields
-
-3. Run the committed query in queries/failed-logons.kql. It reviews Event ID 4625 records in SecurityEvent; it does not reproduce the historical geolocation enrichment or map.
-
-## Step 7: Set Up a Map in Microsoft Sentinel
+## Step 7: Historical map workbook
 
 ![SIEM tutorial image](https://imgur.com/t3XuQpF.png)
 ![SIEM tutorial image](https://imgur.com/3Z6Li3d.png)
 ![SIEM tutorial image](https://imgur.com/LzN0pqM.png)
 
-**Historical map workbook:** The original map depended on a geolocation-enriched custom table and a PowerShell enrichment script that are not present in this repository. The screenshots are retained as historical evidence only. To rebuild a map, first implement and validate an approved enrichment pipeline and its schema using AMA/DCR-supported ingestion; do not assume the old MMA custom-log steps still work.
+The original map depended on a geolocation-enriched custom table and a PowerShell enrichment script that are not present in this repository. The screenshots are retained as historical evidence only. To rebuild a map, first implement and validate an approved enrichment pipeline and its schema using AMA/DCR-supported ingestion; do not assume the old MMA custom-log steps still work.
 
-**Creating a Map Workbook in Microsoft Sentinel:**
-
-1. Start by entering "Microsoft Sentinel" to create a new workbook for the map.
-
-2. In the Workbook section, click on "Add Workbook."
-
-3. Next, select "Edit" and remove any default widgets if they're present.
-
-4. Paste the provided query into the workbook.
-
-5. Now, choose "Map" from the Visualization dropdown.
-
-6. Edit the field names appropriately. For example, change "latitude" to "latitude_CF."
-
-7. Modify the metric label to "Latitude" and the metric value to "Country."
-
-8. Click "Apply" to display both the country and IP address.
-
-9. Save the map and give it a name.
-
-**Lab cleanup:** After completing the lab, go to "Resources" and delete the resources used in the lab.
+**Lab cleanup:** After completing the lab, delete the dedicated resource group and confirm that its VMs, workspace, storage, and related resources have been removed.
