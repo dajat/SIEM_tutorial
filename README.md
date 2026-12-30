@@ -1,5 +1,7 @@
 ![Azure Sentinel](https://imgur.com/KZABVk7.png)
 
+> **Historical lab — do not follow the original exposure steps as written.** The screenshots document an older exercise that allowed broad inbound traffic, disabled Windows Firewall, and used the legacy MMA-based custom-log workflow. Do not reproduce those settings on a public or production VM. The Microsoft Monitoring Agent (MMA) was retired on August 31, 2024; use Azure Monitor Agent (AMA) and Data Collection Rules (DCRs) for a new deployment.
+
 In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust Security Information and Event Management (SIEM) solution. Azure Sentinel is connected to a live virtual machine, which serves as a dynamic honeypot. Also, this tutorial will show you how to ingest logs (using a custom query) from the virtual machine into a log analytic workspace. Next, we employ a custom PowerShell script to extract the geolocation data of these attackers and visually plot their activities on the Azure Sentinel Map, providing a compelling and educational experience.
 
 ## Technologies and Environment Used
@@ -36,7 +38,7 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
    - Choose to create a new firewall to manage network security effectively.
    - Opt for the "Advanced" option under NIC network security group settings.
    - Create a new network security group or customize an existing one. You can remove the default settings as needed.
-   - Add an inbound rule to allow "Any" network traffic to pass through the virtual machine.
+   - Do not allow "Any" inbound traffic. Allow only the management ports required by the lab, from a trusted administrator IP/CIDR or through Azure Bastion. Keep all other inbound traffic denied.
 
 4. After editing the network security group to your satisfaction, proceed to review your virtual machine configuration:
    - Click on "Review + Create" to ensure all settings are accurate and as intended.
@@ -72,8 +74,7 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
    - After making these selections, click "Save" to confirm your choices.
 
 6. **Data Collection Configuration**:
-   - Proceed to configure data collection settings.
-   - Select the option to collect "All Events" to ensure comprehensive data gathering.
+   - For a current deployment, configure Azure Monitor Agent and a Data Collection Rule for only the Windows Security events required by the exercise. Do not collect every event by default; confirm the table schema and ingestion volume before expanding collection.
 
 ## Step 3: Log Analytics Continued
 
@@ -83,10 +84,7 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
   ![SIEM tutorial image](https://imgur.com/h9uG5Ef.png)
 
 1. **Connect the Virtual Machine to Log Analytics Workspace**:
-   - Begin by accessing the Log Analytics workspace.
-   - Select the virtual machine associated with your project.
-   - Click on the specific virtual machine that you created.
-   - Choose the "Connect" option to establish the connection.
+   - Install Azure Monitor Agent on the VM and associate a Data Collection Rule that sends the required Windows Security events to the Log Analytics workspace. The old workspace Connect/MMA steps shown in the historical screenshots are not the current agent onboarding path. See the Microsoft [MMA to AMA migration guidance](https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration).
 
 2. **Create a New Microsoft Sentinel**:
    - Now, search for "Microsoft Sentinel" in the Azure portal.
@@ -103,9 +101,9 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
    - In this tutorial, our primary focus will be on identifying audit failures with event ID 4625. These represent potential attackers attempting brute force attacks.
 
 5. **Adjust Firewall Settings**:
-   - Open the Windows Firewall settings by searching for "wf.msc."
-   - Disable the domain, private, and public firewalls within the virtual machine.
-   - After disabling the firewall, test connectivity using "ping" to ensure successful replies.
+   - Keep Windows Defender Firewall enabled. Do not disable the domain, private, or public firewall profiles.
+   - If remote administration is required, add only the narrow inbound rule needed from the trusted administrator source or use Azure Bastion.
+   - Validate the required path with Test-NetConnection and inspect the NSG effective rules. A successful ping is not a substitute for checking the application port.
 
 ## Step 4: Download PowerShell Script
 
@@ -114,7 +112,7 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 **Execute in PowerShell ISE on the Virtual Machine:**
 
 - Begin by launching PowerShell ISE on the Virtual Machine.
-- To proceed, ensure you have your unique API key for accessing longitude and latitude information.
+- The historical geolocation enrichment used a third-party API key. Never hard-code an API key in a script or commit it to Git. Use a secret store or a protected environment variable and review the provider’s data-handling terms.
 
 **Configure IP Geolocation**:
 - Create an account with an IP Geolocation service.
@@ -127,33 +125,15 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
 ![SIEM tutorial image](https://imgur.com/qkQD528.png)
 ![SIEM tutorial image](https://imgur.com/8SrrxHZ.png)
 
-**Creating a Custom Log for Geo Data**:
+**Legacy custom-log instructions removed from the current workflow:**
 
-1. Begin by accessing your Log Analytics workspace.
+The screenshots in this section show the old "MMA-Based" custom-log wizard. Do not use that path for a new deployment. MMA was retired on August 31, 2024. For current custom text-log collection, use Azure Monitor Agent with a Data Collection Rule and a supported custom-table destination. For standard Windows Security events, configure the Windows Security Events data source and validate records in the SecurityEvent table.
 
-2. Navigate to the "Tables" section and select "Create a new custom log (MMA - Based)."
+The original geolocation PowerShell script and its custom-table schema are not included in this repository. Therefore, the historical map cannot be reproduced from the committed files alone. Keep the screenshots as historical context, not as executable deployment instructions.
 
-**Copying Logs from the Virtual Machine**:
+## Step 6: Review Windows Security Events with KQL
 
-3. Return to your Virtual Machine and locate the log files folder path (typically located at C:/Programdata).
-
-4. Copy all the log files from this folder.
-
-5. Paste these log files into a Notepad document on your personal computer and save it to your desktop.
-
-**Reviewing and Configuring the Log**:
-
-6. Go to the folder saved on your PC's desktop and click "Next" to review the logs and ensure all information is correct.
-
-7. Select the log type for Windows and specify the path where the log file is located on your desktop.
-
-**Customizing the Log Details**:
-
-8. Under the "Details" section, provide a name for the log; it will append "_CL," signifying it as a custom log.
-
-9. Click "Create" to initiate the process. Note that it may take some time for the log workspace and the virtual machine to synchronize and complete this operation.
-
-## Step 6: Extract Raw Data from Log Files
+ Extract Raw Data from Log Files
 
 ![SIEM tutorial image](https://imgur.com/Ep6PyQN.png)
 
@@ -172,13 +152,15 @@ In this tutorial, it demonstrates the setup process of Azure Sentinel, a robust 
    - Label (Country - IP address)
    - Timestamp Fields
 
-3. Paste the KQL query enclosed above into the Log Analytics workspace.
+3. Run the committed query in queries/failed-logons.kql. It reviews Event ID 4625 records in SecurityEvent; it does not reproduce the historical geolocation enrichment or map.
 
 ## Step 7: Set Up a Map in Microsoft Sentinel
 
 ![SIEM tutorial image](https://imgur.com/t3XuQpF.png)
 ![SIEM tutorial image](https://imgur.com/3Z6Li3d.png)
 ![SIEM tutorial image](https://imgur.com/LzN0pqM.png)
+
+**Historical map workbook:** The original map depended on a geolocation-enriched custom table and a PowerShell enrichment script that are not present in this repository. The screenshots are retained as historical evidence only. To rebuild a map, first implement and validate an approved enrichment pipeline and its schema using AMA/DCR-supported ingestion; do not assume the old MMA custom-log steps still work.
 
 **Creating a Map Workbook in Microsoft Sentinel:**
 
